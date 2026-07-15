@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F8F9FA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <title>每日学习</title>
+  <style>
+    /* ===== CSS Custom Properties ===== */
+    :root {
+      --color-bg: #F8F9FA;
+      --color-card: #FFFFFF;
+      --color-primary: #4F46E5;
+      --color-primary-light: #EEF2FF;
+      --color-primary-dark: #4338CA;
+      --color-success: #10B981;
+      --color-success-light: #ECFDF5;
+      --color-warning: #F59E0B;
+      --color-warning-light: #FFFBEB;
+      --color-danger: #EF4444;
+      --color-danger-light: #FEF2F2;
+      --color-text: #1F2937;
+      --color-text-secondary: #6B7280;
+      --color-text-muted: #9CA3AF;
+      --color-border: #E5E7EB;
+      --color-border-light: #F3F4F6;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      --font-xs: 12px;
+      --font-sm: 14px;
+      --font-md: 16px;
+      --font-lg: 18px;
+      --font-xl: 22px;
+      --font-2xl: 28px;
+      --font-3xl: 36px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,0.1);
+      --touch-target: 44px;
+      --touch-target-lg: 52px;
+      --transition-fast: 150ms ease;
+      --transition-base: 250ms ease;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* ===== Reset ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    body {
+      font-family: var(--font-family);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    input, textarea, button {
+      font-family: inherit;
+      font-size: inherit;
+      border: none;
+      outline: none;
+      background: none;
+    }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    ul, ol { list-style: none; }
+
+    /* ===== App Shell ===== */
+    #app-root {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: var(--space-md);
+      padding-top: calc(var(--safe-top) + var(--space-md));
+      padding-bottom: calc(var(--touch-target-lg) + var(--safe-bottom) + var(--space-xl) + 80px);
+      min-height: 100dvh;
+      position: relative;
+    }
+
+    /* ===== Page Transitions ===== */
+    .page {
+      display: none;
+      animation: fadeSlideIn var(--transition-base) ease-out;
+    }
+    .page.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUpIn {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    /* ===== Header ===== */
+    .header {
+      padding: var(--space-sm) 0 var(--space-lg);
+    }
+    .header__date {
+      font-size: var(--font-sm);
+      color: var(--color-text-secondary);
+      margin-bottom: 2px;
+    }
+    .header__greeting {
+      font-size: var(--font-2xl);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .header__nav {
+      display: flex;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .header__nav-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-sm);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .header__nav-btn.active {
+      color: var(--color-primary);
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+    }
+
+    /* ===== Stats Card ===== */
+    .stats-card {
+      background: var(--color-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: var(--space-md);
+    }
+    .stats-card__item {
+      flex: 1;
+      text-align: center;
+    }
+    .stats-card__item + .stats-card__item {
+      border-left: 1px solid var(--color-border-light);
+      padding-left: var(--space-md);
+    }
+    .stats-card__value {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .stats-card__label {
+      font-size: var(--font-xs);
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .stats-card__progress {
+      margin-top: var(--space-sm);
+      height: 4px;
+      background: var(--color-border-light);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .stats-card__progress-bar {
+      height: 100%;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+      transition: width 0.5s ease;
+    }
+
+    /* ===== Todo List ===== */
+    .todo-section { margin-bottom: var(--space-lg); }
+    .todo-section__title {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .todo-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+    .todo-item {
+      background: var(--color-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      transition: all var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+    .todo-item:active { transform: scale(0.985); }
+    .todo-item--completed { opacity: 0.55; }
+    .todo-item--active {
+      border: 1.5px solid var(--color-success);
+      box-shadow: 0 0 0 3px var(--color-success-light);
+    }
+
+    .todo-item__checkbox {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    .todo-item__checkbox--done {
+      background: var(--color-success);
+      border-color: var(--color-success);
+    }
+
+    .todo-item__body { flex: 1; min-width: 0; }
+    .todo-item__title {
+      font-size: var(--font-md);
+      font-weight: 500;
+      word-break: break-word;
+    }
+    .todo-item--completed .todo-item__title {
+      text-decoration: line-through;
+      color: var(--color-text-muted);
+    }
+    .todo-item__meta {
+      font-size: var(--font-xs);
+      color: var(--color-text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .todo-item__time {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .todo-item__timer-live {
+      color: var(--color-success);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .todo-item__actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn-timer {
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all var(--transition-fast);
+      font-weight: 700;
+    }
+    .btn-timer--start {
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+    .btn-timer--start:active { background: var(--color-primary); color: #fff; }
+    .btn-timer--stop {
+      background: var(--color-danger-light);
+      color: var(--color-danger);
+    }
+    .btn-timer--stop:active { background: var(--color-danger); color: #fff; }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--color-text-muted);
+      transition: all var(--transition-fast);
+    }
+    .btn-icon:active { background: var(--color-border-light); }
+    .btn-icon--danger:active { background: var(--color-danger-light); color: var(--color-danger); }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      color: var(--color-text-muted);
+    }
+    .empty-state__icon { font-size: 48px; margin-bottom: var(--space-md); }
+    .empty-state__text { font-size: var(--font-md); }
+
+    /* ===== Add Todo Form ===== */
+    .add-todo {
+      background: var(--color-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .add-todo__input {
+      flex: 1;
+      min-width: 0;
+      font-size: var(--font-md);
+      padding: var(--space-sm) 0;
+    }
+    .add-todo__input::placeholder { color: var(--color-text-muted); }
+    .add-todo__date-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .add-todo__date-btn {
+      font-size: var(--font-xs);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-weight: 500;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .add-todo__date-btn.active {
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+    .add-todo__date-input {
+      font-size: var(--font-xs);
+      padding: 5px 8px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      background: var(--color-card);
+      min-width: 0;
+      flex: 1;
+      max-width: 130px;
+      -webkit-appearance: none;
+    }
+    .add-todo__date-input:focus {
+      border-color: var(--color-primary);
+    }
+    .btn-add {
+      background: var(--color-primary);
+      color: #fff;
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+      align-self: flex-end;
+      flex-shrink: 0;
+    }
+    .btn-add:active { background: var(--color-primary-dark); transform: scale(0.93); }
+
+    /* ===== End Day Button (Fixed Bottom) ===== */
+    .end-day-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: var(--space-md);
+      padding-bottom: calc(var(--safe-bottom) + var(--space-md));
+      background: linear-gradient(to top, var(--color-bg) 60%, transparent);
+    }
+    .btn-end-day {
+      width: 100%;
+      height: var(--touch-target-lg);
+      border-radius: var(--radius-lg);
+      background: var(--color-text);
+      color: #fff;
+      font-size: var(--font-md);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-md);
+    }
+    .btn-end-day:active { transform: scale(0.97); opacity: 0.9; }
+
+    /* ===== Summary Page (Overlay) ===== */
+    #page-summary {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--color-bg);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    #page-summary.active {
+      display: flex;
+      animation: slideUpIn 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .summary-container {
+      max-width: 480px;
+      margin: 0 auto;
+      width: 100%;
+      padding: var(--space-md);
+      padding-top: calc(var(--safe-top) + var(--space-lg));
+      padding-bottom: calc(var(--safe-bottom) + var(--space-xl));
+    }
+
+    .summary__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+    .summary__title {
+      font-size: var(--font-xl);
+      font-weight: 700;
+    }
+    .summary__back {
+      font-size: var(--font-md);
+      color: var(--color-text-secondary);
+      padding: var(--space-sm);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+    .summary__back:active { background: var(--color-border-light); }
+
+    .summary__circle {
+      width: 120px;
+      height: 120px;
+      border-radius: var(--radius-full);
+      margin: 0 auto var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .summary__circle svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+    .summary__circle-bg {
+      fill: none;
+      stroke: var(--color-border-light);
+      stroke-width: 8;
+    }
+    .summary__circle-fg {
+      fill: none;
+      stroke: var(--color-primary);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s ease;
+    }
+    .summary__circle-rate {
+      font-size: var(--font-2xl);
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .summary__circle-label {
+      font-size: var(--font-xs);
+      color: var(--color-text-muted);
+    }
+
+    .summary__stat-row {
+      display: flex;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .summary__stat {
+      flex: 1;
+      background: var(--color-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .summary__stat-value {
+      font-size: var(--font-xl);
+      font-weight: 700;
+    }
+    .summary__stat-label {
+      font-size: var(--font-xs);
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    .summary__section-title {
+      font-size: var(--font-sm);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .task-time-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .task-time-item:last-child { border-bottom: none; }
+    .task-time-item__name {
+      flex: 1;
+      font-size: var(--font-sm);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .task-time-item__name.done { text-decoration: line-through; color: var(--color-text-muted); }
+    .task-time-item__bar {
+      flex: 2;
+      height: 6px;
+      background: var(--color-border-light);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .task-time-item__bar-fill {
+      height: 100%;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+      transition: width 0.6s ease;
+    }
+    .task-time-item__time {
+      width: 65px;
+      text-align: right;
+      font-size: var(--font-sm);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      position: relative;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 28px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--color-border);
+    }
+    .timeline-item:last-child::before { display: none; }
+    .timeline-item__dot {
+      width: 10px;
+      height: 10px;
+      min-width: 10px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      margin-top: 6px;
+    }
+    .timeline-item__info { flex: 1; }
+    .timeline-item__range {
+      font-size: var(--font-xs);
+      color: var(--color-text-muted);
+    }
+    .timeline-item__task {
+      font-size: var(--font-sm);
+      font-weight: 500;
+    }
+    .timeline-item__duration {
+      font-size: var(--font-xs);
+      color: var(--color-text-secondary);
+    }
+
+    .summary-note {
+      width: 100%;
+      min-height: 100px;
+      background: var(--color-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      font-size: var(--font-md);
+      resize: vertical;
+      box-shadow: var(--shadow-sm);
+      margin-top: var(--space-sm);
+      border: 1.5px solid transparent;
+      transition: border-color var(--transition-fast);
+    }
+    .summary-note:focus { border-color: var(--color-primary); }
+    .summary-note::placeholder { color: var(--color-text-muted); }
+
+    .btn-save-day {
+      width: 100%;
+      height: var(--touch-target-lg);
+      border-radius: var(--radius-lg);
+      background: var(--color-primary);
+      color: #fff;
+      font-size: var(--font-md);
+      font-weight: 600;
+      margin-top: var(--space-lg);
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-md);
+    }
+    .btn-save-day:active { background: var(--color-primary-dark); transform: scale(0.97); }
+
+    /* ===== Ended Page ===== */
+    .ended-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+    }
+    .ended-state__icon { font-size: 64px; margin-bottom: var(--space-lg); }
+    .ended-state__title {
+      font-size: var(--font-xl);
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+    .ended-state__text {
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-lg);
+    }
+    .btn-outline {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--color-border);
+      color: var(--color-text-secondary);
+      font-size: var(--font-sm);
+      font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+    .btn-outline:active { background: var(--color-border-light); }
+    .btn-cancel-save {
+      display: block;
+      margin: var(--space-lg) auto 0;
+      padding: 8px 16px;
+      background: none;
+      color: var(--color-text-muted);
+      font-size: var(--font-xs);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color var(--transition-fast);
+    }
+    .btn-cancel-save:active { color: var(--color-danger); }
+
+    /* ===== Archive Page ===== */
+    .archive-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+    .archive-item {
+      background: var(--color-card);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    .archive-item:active { transform: scale(0.985); }
+    .archive-item__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .archive-item__date {
+      font-size: var(--font-md);
+      font-weight: 600;
+    }
+    .archive-item__stats {
+      font-size: var(--font-xs);
+      color: var(--color-text-muted);
+    }
+    .archive-item__summary {
+      font-size: var(--font-sm);
+      color: var(--color-text-secondary);
+      margin-top: var(--space-sm);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .archive-item__detail {
+      display: none;
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--color-border-light);
+    }
+    .archive-item__detail.open { display: block; }
+    .archive-empty {
+      text-align: center;
+      padding: var(--space-xl);
+      color: var(--color-text-muted);
+    }
+
+    /* ===== Data Toolbar (Export/Import) ===== */
+    .data-toolbar {
+      display: flex;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--color-border-light);
+      justify-content: center;
+    }
+    .data-toolbar__btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-sm);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition-fast);
+    }
+    .data-toolbar__btn:active { background: var(--color-border-light); }
+    #import-file-input { display: none; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + var(--space-md));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--color-text);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-sm);
+      font-weight: 500;
+      z-index: 200;
+      transition: transform var(--transition-base);
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== Confirm Dialog ===== */
+    .dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .dialog {
+      background: var(--color-card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin: var(--space-md);
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .dialog__text { margin-bottom: var(--space-lg); font-size: var(--font-md); line-height: 1.5; }
+    .dialog__buttons { display: flex; gap: var(--space-sm); }
+    .dialog__btn {
+      flex: 1;
+      height: var(--touch-target);
+      border-radius: var(--radius-md);
+      font-size: var(--font-md);
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+    .dialog__btn--cancel {
+      background: var(--color-border-light);
+      color: var(--color-text-secondary);
+    }
+    .dialog__btn--cancel:active { background: var(--color-border); }
+    .dialog__btn--confirm {
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .dialog__btn--confirm:active { background: var(--color-primary-dark); }
+    .dialog__btn--danger {
+      background: var(--color-danger);
+      color: #fff;
+    }
+    .dialog__btn--danger:active { opacity: 0.85; }
+
+    /* ===== Edit Input ===== */
+    .todo-item__edit-input {
+      font-size: var(--font-md);
+      font-weight: 500;
+      width: 100%;
+      padding: 2px 0;
+      border-bottom: 2px solid var(--color-primary);
+      background: transparent;
+    }
+
+    /* ===== Responsive ===== */
+    @media (min-width: 768px) {
+      #app-root { padding: var(--space-xl); padding-bottom: calc(var(--touch-target-lg) + var(--safe-bottom) + 100px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root">
+    <!-- ===== Today Page ===== -->
+    <div id="page-today" class="page active">
+      <div class="header">
+        <div class="header__date" id="header-date"></div>
+        <div class="header__greeting" id="header-greeting"></div>
+        <div class="header__nav">
+          <button class="header__nav-btn active" data-nav="today">📋 今日</button>
+          <button class="header__nav-btn" data-nav="archive">📁 历史</button>
+        </div>
+      </div>
+
+      <div class="stats-card" id="stats-card">
+        <div class="stats-card__item">
+          <div class="stats-card__value" id="stat-completed">0/0</div>
+          <div class="stats-card__label">已完成</div>
+          <div class="stats-card__progress"><div class="stats-card__progress-bar" id="stat-progress-bar" style="width:0%"></div></div>
+        </div>
+        <div class="stats-card__item">
+          <div class="stats-card__value" id="stat-total-time">0分钟</div>
+          <div class="stats-card__label">学习时长</div>
+        </div>
+        <div class="stats-card__item">
+          <div class="stats-card__value" id="stat-countdown">--:--:--</div>
+          <div class="stats-card__label">距离明天</div>
+        </div>
+      </div>
+
+      <div class="todo-section">
+        <div class="todo-section__title">📌 待办事项</div>
+        <div class="todo-list" id="todo-list"></div>
+        <div class="empty-state" id="todo-empty">
+          <div class="empty-state__icon">✨</div>
+          <div class="empty-state__text">还没有待办事项<br>添加一个开始学习吧</div>
+        </div>
+      </div>
+
+      <div class="add-todo" id="add-todo-form">
+        <div style="flex:1;display:flex;flex-direction:column;">
+          <input class="add-todo__input" id="add-todo-input" placeholder="输入学习任务…" maxlength="200" autocomplete="off">
+          <div class="add-todo__date-row">
+            <button class="add-todo__date-btn active" data-add-date="today">今天</button>
+            <button class="add-todo__date-btn" data-add-date="tomorrow">明天</button>
+            <input type="date" class="add-todo__date-input" id="add-todo-date" data-add-date="custom">
+          </div>
+        </div>
+        <button class="btn-add" id="btn-add-todo" aria-label="添加">+</button>
+      </div>
+
+      <div class="end-day-wrapper">
+        <button class="btn-end-day" id="btn-end-day">🏁 结束今天</button>
+      </div>
+    </div>
+
+    <!-- ===== Summary Page (Overlay) ===== -->
+    <div id="page-summary" class="page">
+      <div class="summary-container">
+        <div class="summary__header">
+          <div class="summary__title">📝 今日总结</div>
+          <button class="summary__back" id="btn-summary-back">← 返回</button>
+        </div>
+
+        <div class="summary__circle">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle class="summary__circle-bg" cx="60" cy="60" r="54"/>
+            <circle class="summary__circle-fg" id="summary-circle-fg" cx="60" cy="60" r="54"
+              stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+          </svg>
+          <div class="summary__circle-rate" id="summary-rate">0%</div>
+          <div class="summary__circle-label">完成率</div>
+        </div>
+
+        <div class="summary__stat-row">
+          <div class="summary__stat">
+            <div class="summary__stat-value" id="summary-total-time">0分钟</div>
+            <div class="summary__stat-label">总学习时长</div>
+          </div>
+          <div class="summary__stat">
+            <div class="summary__stat-value" id="summary-task-count">0</div>
+            <div class="summary__stat-label">完成任务</div>
+          </div>
+        </div>
+
+        <div class="summary__section-title">📊 任务明细</div>
+        <div id="summary-task-list"></div>
+
+        <div class="summary__section-title">⏱️ 时间轴</div>
+        <div id="summary-timeline"></div>
+
+        <div class="summary__section-title">💬 今日总结</div>
+        <textarea class="summary-note" id="summary-note" placeholder="今天学到了什么？有什么感悟？"></textarea>
+
+        <button class="btn-save-day" id="btn-save-day">💾 保存今天</button>
+      </div>
+    </div>
+
+    <!-- ===== Ended Page ===== -->
+    <div id="page-ended" class="page">
+      <div class="ended-state">
+        <div class="ended-state__icon">🎉</div>
+        <div class="ended-state__title">今天已经结束</div>
+        <div class="ended-state__text">好好休息，明天继续加油！</div>
+        <button class="btn-outline" data-nav="archive">📁 查看历史记录</button>
+        <button class="btn-cancel-save" id="btn-cancel-save">取消保存，回到今天</button>
+      </div>
+      <div class="end-day-wrapper">
+        <button class="btn-end-day" data-nav="archive" style="background:var(--color-primary)">📁 查看历史</button>
+      </div>
+    </div>
+
+    <!-- ===== Archive Page ===== -->
+    <div id="page-archive" class="page">
+      <div class="header">
+        <div class="header__greeting">📁 历史记录</div>
+        <div class="header__nav">
+          <button class="header__nav-btn" data-nav="today">📋 今日</button>
+          <button class="header__nav-btn active" data-nav="archive">📁 历史</button>
+        </div>
+      </div>
+      <div class="archive-list" id="archive-list"></div>
+      <div class="archive-empty" id="archive-empty" style="display:none">
+        <div style="font-size:48px;margin-bottom:12px;">📭</div>
+        <div>还没有历史记录</div>
+      </div>
+      <div class="data-toolbar">
+        <button class="data-toolbar__btn" id="btn-export">📤 导出数据</button>
+        <button class="data-toolbar__btn" id="btn-import">📥 导入数据</button>
+        <input type="file" id="import-file-input" accept=".json">
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Confirm Dialog Container -->
+  <div id="dialog-container"></div>
+
+  <script>
+  /* =================================================================
+   *  每日学习 PWA — 完整 JavaScript 应用
+   * ================================================================= */
+
+  // ===== Utilities =====
+  const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const nowISO = () => new Date().toISOString();
+
+  function uuid() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+      return crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  function formatDuration(ms) {
+    if (ms < 60000) return '不到1分钟';
+    const totalMin = Math.floor(ms / 60000);
+    const hours = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    if (hours === 0) return `${mins}分钟`;
+    if (mins === 0) return `${hours}小时`;
+    return `${hours}小时${mins}分钟`;
+  }
+
+  function formatDurationShort(ms) {
+    if (ms < 60000) return '<1m';
+    const totalMin = Math.floor(ms / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h === 0) return `${m}m`;
+    if (m === 0) return `${h}h`;
+    return `${h}h${m}m`;
+  }
+
+  function formatTime(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function formatClock(date) {
+    return `${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function parseISODate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d); // local-time constructor, avoids UTC ambiguity
+  }
+
+  function getWeekday(iso) {
+    const days = ['日','一','二','三','四','五','六'];
+    return '星期' + days[parseISODate(iso).getDay()];
+  }
+
+  function formatDateCN(iso) {
+    const d = parseISODate(iso);
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  }
+
+  function getGreeting() {
+    const h = new Date().getHours();
+    if (h < 6) return '夜深了，注意休息 🌙';
+    if (h < 9) return '早上好 ☀️';
+    if (h < 12) return '上午好 🌤️';
+    if (h < 14) return '中午好 ☀️';
+    if (h < 18) return '下午好 🌈';
+    if (h < 21) return '晚上好 🌆';
+    return '夜深了，注意休息 🌙';
+  }
+
+  function msUntilMidnight() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    return midnight - now;
+  }
+
+  // ===== Data Store =====
+  const Store = {
+    _state: {
+      currentDate: todayISO(),
+      timerTodoId: null,       // currently running timer's todo id
+      timerStartMs: null,      // Date.now() when timer started
+      timerIntervalId: null,   // setInterval handle for timer display
+      countdownIntervalId: null, // setInterval handle for countdown (always running)
+      data: null               // loaded from localStorage
+    },
+
+    load() {
+      const raw = localStorage.getItem('lms_data');
+      if (raw) {
+        try {
+          this._state.data = JSON.parse(raw);
+        } catch (e) {
+          this._state.data = { version: 1, days: {} };
+        }
+      } else {
+        this._state.data = { version: 1, days: {} };
+      }
+      // Restore timer state
+      const timerData = localStorage.getItem('lms_active_timer');
+      if (timerData) {
+        try {
+          const t = JSON.parse(timerData);
+          if (t && t.todoId && t.startTime) {
+            this._state.timerTodoId = t.todoId;
+            this._state.timerStartMs = new Date(t.startTime).getTime();
+          }
+        } catch (e) {}
+      }
+    },
+
+    persist() {
+      localStorage.setItem('lms_data', JSON.stringify(this._state.data));
+    },
+
+    persistTimer() {
+      if (this._state.timerTodoId && this._state.timerStartMs) {
+        localStorage.setItem('lms_active_timer', JSON.stringify({
+          todoId: this._state.timerTodoId,
+          startTime: new Date(this._state.timerStartMs).toISOString()
+        }));
+      } else {
+        localStorage.removeItem('lms_active_timer');
+      }
+    },
+
+    getDay(date) {
+      if (!this._state.data.days[date]) {
+        this._state.data.days[date] = { date, todos: [], summary: '', archivedAt: null };
+      }
+      return this._state.data.days[date];
+    },
+
+    getToday() { return this.getDay(this._state.currentDate); },
+
+    getTodos(date) {
+      return (this.getDay(date).todos || [])
+        .filter(t => t.date === date)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    },
+
+    addTodo(title, date) {
+      const todo = {
+        id: uuid(),
+        title: title.trim(),
+        date: date,
+        completed: false,
+        completedAt: null,
+        order: this.getTodos(date).length,
+        records: []
+      };
+      this.getDay(date).todos.push(todo);
+      this.persist();
+      return todo;
+    },
+
+    updateTodo(todoId, updates) {
+      for (const day of Object.values(this._state.data.days)) {
+        const idx = (day.todos || []).findIndex(t => t.id === todoId);
+        if (idx !== -1) {
+          Object.assign(day.todos[idx], updates);
+          this.persist();
+          return day.todos[idx];
+        }
+      }
+      return null;
+    },
+
+    deleteTodo(todoId) {
+      for (const day of Object.values(this._state.data.days)) {
+        const idx = (day.todos || []).findIndex(t => t.id === todoId);
+        if (idx !== -1) {
+          day.todos.splice(idx, 1);
+          this.persist();
+          return true;
+        }
+      }
+      return false;
+    },
+
+    findTodo(todoId) {
+      for (const day of Object.values(this._state.data.days)) {
+        const t = (day.todos || []).find(t => t.id === todoId);
+        if (t) return t;
+      }
+      return null;
+    },
+
+    startTimer(todoId) {
+      // Stop any existing timer first
+      if (this._state.timerTodoId) {
+        this.stopTimer();
+      }
+      this._state.timerTodoId = todoId;
+      this._state.timerStartMs = Date.now();
+      this.persistTimer();
+      this.startInterval();
+    },
+
+    stopTimer() {
+      if (!this._state.timerTodoId || !this._state.timerStartMs) return null;
+      const todo = this.findTodo(this._state.timerTodoId);
+      if (!todo) {
+        this.clearTimer();
+        return null;
+      }
+      const duration = Date.now() - this._state.timerStartMs;
+      if (duration < 5000) {
+        // Less than 5 seconds, discard
+        this.clearTimer();
+        return null;
+      }
+      const record = {
+        id: uuid(),
+        startTime: new Date(this._state.timerStartMs).toISOString(),
+        endTime: nowISO(),
+        duration: duration
+      };
+      todo.records.push(record);
+      // Auto-complete if not already completed
+      if (!todo.completed) {
+        todo.completed = true;
+        todo.completedAt = nowISO();
+      }
+      this.persist();
+      const result = { todo, record, duration };
+      this.clearTimer();
+      return result;
+    },
+
+    clearTimer() {
+      this._state.timerTodoId = null;
+      this._state.timerStartMs = null;
+      if (this._state.timerIntervalId) {
+        clearInterval(this._state.timerIntervalId);
+        this._state.timerIntervalId = null;
+      }
+      this.persistTimer();
+    },
+
+    startInterval() {
+      if (this._state.timerIntervalId) return;
+      this._state.timerIntervalId = setInterval(() => {
+        updateTimerDisplay();
+        updateStats();
+      }, 1000);
+    },
+
+    startCountdownInterval() {
+      if (this._state.countdownIntervalId) return;
+      this._state.countdownIntervalId = setInterval(() => {
+        updateCountdown();
+      }, 1000);
+    },
+
+    getTotalTime(date) {
+      let total = 0;
+      const todos = this.getTodos(date);
+      for (const t of todos) {
+        for (const r of (t.records || [])) {
+          total += r.duration || 0;
+        }
+      }
+      // Add running timer if it belongs to this date
+      if (this._state.timerTodoId && this._state.timerStartMs) {
+        const todo = this.findTodo(this._state.timerTodoId);
+        if (todo && todo.date === date) {
+          total += Date.now() - this._state.timerStartMs;
+        }
+      }
+      return total;
+    },
+
+    getCompletedStats(date) {
+      const todos = this.getTodos(date);
+      const completed = todos.filter(t => t.completed).length;
+      return { completed, total: todos.length };
+    },
+
+    isTodayEnded(date) {
+      const day = this._state.data.days[date];
+      return day && day.archivedAt !== null;
+    },
+
+    archiveDay(date, summary) {
+      const day = this.getDay(date);
+      day.summary = summary;
+      day.archivedAt = nowISO();
+      this.persist();
+    },
+
+    unarchiveDay(date) {
+      const day = this._state.data.days[date];
+      if (!day || !day.archivedAt) return false;
+      day.archivedAt = null;
+      day.summary = '';
+      this.persist();
+      return true;
+    },
+
+    getArchivedDays() {
+      return Object.values(this._state.data.days)
+        .filter(d => d.archivedAt !== null)
+        .sort((a, b) => b.date.localeCompare(a.date));
+    },
+
+    todayEndedKey() { return 'learning_today_ended_' + todayISO(); }
+  };
+
+  // ===== DOM Helpers =====
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  // ===== Toast =====
+  let toastTimer;
+  function showToast(msg) {
+    const toast = $('#toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // ===== Confirm Dialog =====
+  function showDialog(text, confirmText, danger, cancelText) {
+    return new Promise((resolve) => {
+      const container = $('#dialog-container');
+      container.innerHTML = `
+        <div class="dialog-overlay" id="dialog-overlay">
+          <div class="dialog">
+            <div class="dialog__text">${text}</div>
+            <div class="dialog__buttons">
+              <button class="dialog__btn dialog__btn--cancel" id="dialog-cancel">${cancelText || '取消'}</button>
+              <button class="dialog__btn ${danger ? 'dialog__btn--danger' : 'dialog__btn--confirm'}" id="dialog-confirm">${confirmText}</button>
+            </div>
+          </div>
+        </div>`;
+      $('#dialog-cancel').onclick = () => { container.innerHTML = ''; resolve(false); };
+      $('#dialog-confirm').onclick = () => { container.innerHTML = ''; resolve(true); };
+    });
+  }
+
+  // ===== Page Navigation =====
+  function navigate(page) {
+    $$('.page').forEach(p => p.classList.remove('active'));
+    const target = $(`#page-${page}`);
+    if (target) target.classList.add('active');
+
+    // Update nav buttons
+    $$('.header__nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === page);
+    });
+
+    if (page === 'today') {
+      renderToday();
+    } else if (page === 'archive') {
+      renderArchive();
+    }
+
+    // Set hash
+    window.location.hash = page;
+  }
+
+  // ===== Render: Today Page =====
+  function renderToday() {
+    const date = Store._state.currentDate;
+    const isEnded = Store.isTodayEnded(date);
+    const isToday = date === todayISO();
+
+    if (isEnded && isToday) {
+      // Show ended page instead
+      $('#page-today').classList.remove('active');
+      $('#page-ended').classList.add('active');
+      // Hide summary page too if it was open
+      $('#page-summary').classList.remove('active');
+      return;
+    }
+
+    $('#page-today').classList.add('active');
+    $('#page-ended').classList.remove('active');
+    $('#page-summary').classList.remove('active');
+
+    // Show/hide end-day button: only visible on today
+    $('.end-day-wrapper').style.display = isToday ? '' : 'none';
+
+    // Header
+    $('#header-date').textContent = formatDateCN(date) + ' ' + getWeekday(date);
+    if (isToday) {
+      $('#header-greeting').textContent = getGreeting();
+    } else {
+      $('#header-greeting').textContent = formatDateCN(date);
+    }
+
+    // Stats
+    updateStats();
+
+    // Todo list
+    renderTodoList();
+
+    // Add todo form - set date picker defaults
+    const dateInput = $('#add-todo-date');
+    dateInput.min = todayISO();
+    dateInput.value = ''; // reset custom date
+    const addBtns = $$('.add-todo__date-btn');
+    addBtns.forEach(b => {
+      b.classList.toggle('active', b.dataset.addDate === 'today');
+    });
+    Store._addDate = 'today';
+
+    // Countdown
+    updateCountdown();
+  }
+
+  function updateStats() {
+    const date = Store._state.currentDate;
+    const stats = Store.getCompletedStats(date);
+    const totalTime = Store.getTotalTime(date);
+
+    $('#stat-completed').textContent = `${stats.completed}/${stats.total}`;
+    const pct = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+    $('#stat-progress-bar').style.width = pct + '%';
+
+    $('#stat-total-time').textContent = formatDuration(totalTime) || '0分钟';
+
+    // Countdown
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    if (Store._state.currentDate === todayISO()) {
+      const ms = msUntilMidnight();
+      $('#stat-countdown').textContent = formatTime(ms);
+    } else {
+      $('#stat-countdown').textContent = '--:--:--';
+    }
+  }
+
+  function updateTimerDisplay() {
+    // Update timer live displays
+    if (Store._state.timerTodoId && Store._state.timerStartMs) {
+      const elapsed = Date.now() - Store._state.timerStartMs;
+      const liveEls = $$('.todo-item__timer-live');
+      liveEls.forEach(el => {
+        el.textContent = formatDuration(elapsed);
+      });
+    }
+  }
+
+  function renderTodoList() {
+    const date = Store._state.currentDate;
+    const todos = Store.getTodos(date);
+    const listEl = $('#todo-list');
+    const emptyEl = $('#todo-empty');
+
+    if (todos.length === 0) {
+      listEl.innerHTML = '';
+      emptyEl.style.display = 'block';
+    } else {
+      emptyEl.style.display = 'none';
+      listEl.innerHTML = todos.map(t => renderTodoItem(t)).join('');
+    }
+
+    // Update timer display for active timer
+    updateTimerDisplay();
+  }
+
+  function renderTodoItem(todo) {
+    const isActive = Store._state.timerTodoId === todo.id;
+    const completedClass = todo.completed ? ' todo-item--completed' : '';
+    const activeClass = isActive ? ' todo-item--active' : '';
+    const checkboxClass = todo.completed ? ' todo-item__checkbox--done' : '';
+    const checkmark = todo.completed ? '✓' : '';
+
+    // Calculate total time from records
+    const totalTime = (todo.records || []).reduce((sum, r) => sum + (r.duration || 0), 0);
+    const timeDisplay = totalTime > 0 ? formatDuration(totalTime) : '';
+
+    // Records count
+    const recordCount = (todo.records || []).length;
+
+    // Timer button — only show for non-completed todos
+    let timerBtn = '';
+    if (isActive) {
+      timerBtn = `<button class="btn-timer btn-timer--stop" data-action="stop-timer" data-todo-id="${todo.id}" aria-label="结束学习">⏹</button>`;
+    } else if (!todo.completed) {
+      timerBtn = `<button class="btn-timer btn-timer--start" data-action="start-timer" data-todo-id="${todo.id}" aria-label="开始学习">▶</button>`;
+    }
+
+    return `
+      <div class="todo-item${completedClass}${activeClass}" data-todo-id="${todo.id}">
+        <div class="todo-item__checkbox ${checkboxClass}" data-action="toggle-todo" data-todo-id="${todo.id}">${checkmark}</div>
+        <div class="todo-item__body">
+          <div class="todo-item__title" data-action="edit-todo" data-todo-id="${todo.id}">${escapeHtml(todo.title)}</div>
+          <div class="todo-item__meta">
+            ${timeDisplay ? `<span class="todo-item__time">⏱ ${timeDisplay}</span>` : ''}
+            ${recordCount > 0 ? `<span>${recordCount}次学习</span>` : ''}
+            ${isActive ? `<span class="todo-item__timer-live">${formatDuration(Date.now() - Store._state.timerStartMs)}</span>` : ''}
+          </div>
+        </div>
+        <div class="todo-item__actions">
+          ${timerBtn}
+          <button class="btn-icon" data-action="delete-todo" data-todo-id="${todo.id}" aria-label="删除">🗑</button>
+        </div>
+      </div>`;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ===== Render: Summary Page =====
+  function renderSummary() {
+    const date = Store._state.currentDate;
+    const todos = Store.getTodos(date);
+    const totalTime = Store.getTotalTime(date);
+    const stats = Store.getCompletedStats(date);
+    const completionRate = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+
+    // Completion circle
+    const circumference = 339.292;
+    const offset = circumference - (completionRate / 100) * circumference;
+    $('#summary-circle-fg').style.strokeDashoffset = offset;
+    $('#summary-rate').textContent = completionRate + '%';
+
+    // Stats
+    $('#summary-total-time').textContent = formatDuration(totalTime) || '0分钟';
+    $('#summary-task-count').textContent = stats.completed + '/' + stats.total;
+
+    // Task breakdown
+    const taskListEl = $('#summary-task-list');
+    const maxTime = Math.max(1, ...todos.map(t =>
+      (t.records || []).reduce((s, r) => s + (r.duration || 0), 0)
+    ));
+    taskListEl.innerHTML = todos.map(t => {
+      const tTime = (t.records || []).reduce((s, r) => s + (r.duration || 0), 0);
+      const barPct = Math.round((tTime / maxTime) * 100);
+      const done = t.completed ? ' done' : '';
+      return `
+        <div class="task-time-item">
+          <div class="task-time-item__name${done}">${t.completed ? '✓ ' : ''}${escapeHtml(t.title)}</div>
+          <div class="task-time-item__bar"><div class="task-time-item__bar-fill" style="width:${barPct}%"></div></div>
+          <div class="task-time-item__time">${formatDurationShort(tTime)}</div>
+        </div>`;
+    }).join('') || '<div style="color:var(--color-text-muted);font-size:var(--font-sm);text-align:center;padding:var(--space-md)">暂无任务</div>';
+
+    // Timeline
+    const timelineEl = $('#summary-timeline');
+    const allRecords = [];
+    for (const t of todos) {
+      for (const r of (t.records || [])) {
+        allRecords.push({ ...r, todoTitle: t.title });
+      }
+    }
+    allRecords.sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+
+    timelineEl.innerHTML = allRecords.map(r => {
+      const startD = new Date(r.startTime);
+      const endD = new Date(r.endTime);
+      return `
+        <div class="timeline-item">
+          <div class="timeline-item__dot"></div>
+          <div class="timeline-item__info">
+            <div class="timeline-item__range">${formatClock(startD)} — ${formatClock(endD)}</div>
+            <div class="timeline-item__task">${escapeHtml(r.todoTitle)}</div>
+            <div class="timeline-item__duration">${formatDuration(r.duration)}</div>
+          </div>
+        </div>`;
+    }).join('') || '<div style="color:var(--color-text-muted);font-size:var(--font-sm);text-align:center;padding:var(--space-md)">暂无学习记录</div>';
+
+    // Summary note - load existing
+    const day = Store.getDay(date);
+    $('#summary-note').value = day.summary || '';
+
+    // Show page
+    $('#page-summary').classList.add('active');
+  }
+
+  // ===== Render: Archive Page =====
+  function renderArchive() {
+    const archivedDays = Store.getArchivedDays();
+    const listEl = $('#archive-list');
+    const emptyEl = $('#archive-empty');
+
+    if (archivedDays.length === 0) {
+      listEl.innerHTML = '';
+      emptyEl.style.display = 'block';
+    } else {
+      emptyEl.style.display = 'none';
+      listEl.innerHTML = archivedDays.map(d => {
+        const todos = d.todos || [];
+        const completed = todos.filter(t => t.completed).length;
+        const totalTime = todos.reduce((s, t) =>
+          s + (t.records || []).reduce((ss, r) => ss + (r.duration || 0), 0), 0
+        );
+        return `
+          <div class="archive-item" data-action="toggle-archive-detail" data-date="${d.date}">
+            <div class="archive-item__header">
+              <div class="archive-item__date">📅 ${formatDateCN(d.date)} ${getWeekday(d.date)}</div>
+              <div class="archive-item__stats">${completed}/${todos.length} 完成 · ${formatDuration(totalTime)}</div>
+            </div>
+            ${d.summary ? `<div class="archive-item__summary">💬 ${escapeHtml(d.summary)}</div>` : ''}
+            <div class="archive-item__detail" id="archive-detail-${d.date}">
+              ${todos.map(t => {
+                const tTime = (t.records || []).reduce((s, r) => s + (r.duration || 0), 0);
+                return `
+                  <div class="task-time-item">
+                    <div class="task-time-item__name${t.completed ? ' done' : ''}">${t.completed ? '✓ ' : '○ '}${escapeHtml(t.title)}</div>
+                    <div class="task-time-item__time">${formatDurationShort(tTime)}</div>
+                  </div>`;
+              }).join('')}
+              ${d.archivedAt ? `<div style="font-size:var(--font-xs);color:var(--color-text-muted);margin-top:var(--space-sm)">归档于 ${formatClock(new Date(d.archivedAt))}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // ===== Event Handlers =====
+  function handleAddTodo() {
+    const input = $('#add-todo-input');
+    const title = input.value.trim();
+    if (!title) {
+      showToast('请输入任务名称');
+      return;
+    }
+
+    let date;
+    if (Store._addDate === 'custom') {
+      date = $('#add-todo-date').value;
+      if (!date) {
+        showToast('请选择日期');
+        return;
+      }
+    } else if (Store._addDate === 'tomorrow') {
+      date = getTomorrowISO();
+    } else {
+      date = Store._state.currentDate;
+    }
+
+    Store.addTodo(title, date);
+    input.value = '';
+    input.focus();
+
+    if (date !== Store._state.currentDate) {
+      showToast(`已添加到 ${formatDateCN(date)}`);
+    }
+
+    renderTodoList();
+    updateStats();
+  }
+
+  function getTomorrowISO() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function handleToggleTodo(todoId) {
+    const todo = Store.findTodo(todoId);
+    if (!todo) return;
+
+    // If timer is running for this todo, stop it first
+    if (Store._state.timerTodoId === todoId) {
+      Store.stopTimer();
+    }
+
+    const newCompleted = !todo.completed;
+    Store.updateTodo(todoId, {
+      completed: newCompleted,
+      completedAt: newCompleted ? nowISO() : null
+    });
+
+    renderTodoList();
+    updateStats();
+  }
+
+  async function handleStartTimer(todoId) {
+    const todo = Store.findTodo(todoId);
+    if (!todo) return;
+
+    // If switching from another active timer
+    if (Store._state.timerTodoId && Store._state.timerTodoId !== todoId) {
+      const confirmed = await showDialog('当前有其他任务正在学习中，要切换到该任务吗？', '切换', false);
+      if (!confirmed) return;
+    }
+
+    Store.startTimer(todoId);
+    renderTodoList();
+    updateStats();
+  }
+
+  async function handleStopTimer() {
+    const result = Store.stopTimer();
+    if (result) {
+      showToast(`学习完成！${formatDuration(result.duration)}`);
+    }
+    renderTodoList();
+    updateStats();
+  }
+
+  async function handleDeleteTodo(todoId) {
+    const confirmed = await showDialog('确定要删除这个任务吗？', '删除', true);
+    if (!confirmed) return;
+
+    // Stop timer if active for this todo (after confirmation)
+    if (Store._state.timerTodoId === todoId) {
+      Store.clearTimer();
+    }
+
+    Store.deleteTodo(todoId);
+    renderTodoList();
+    updateStats();
+    showToast('任务已删除');
+  }
+
+  function handleEditTodo(todoId) {
+    const todo = Store.findTodo(todoId);
+    if (!todo) return;
+
+    const titleEl = document.querySelector(`[data-todo-id="${todoId}"] .todo-item__title`);
+    if (!titleEl) return;
+
+    const currentTitle = todo.title;
+    titleEl.innerHTML = `<input class="todo-item__edit-input" value="${escapeHtml(currentTitle)}" data-edit-todo-id="${todoId}">`;
+    const input = titleEl.querySelector('input');
+    input.focus();
+    input.select();
+
+    const saveEdit = () => {
+      const newTitle = input.value.trim();
+      if (newTitle && newTitle !== currentTitle) {
+        Store.updateTodo(todoId, { title: newTitle });
+        renderTodoList();
+        showToast('任务已更新');
+      } else {
+        renderTodoList();
+      }
+    };
+
+    input.addEventListener('blur', saveEdit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { input.blur(); }
+      if (e.key === 'Escape') {
+        input.value = currentTitle;
+        input.blur();
+      }
+    });
+  }
+
+  async function handleEndDay() {
+    // Check for active timer
+    if (Store._state.timerTodoId) {
+      const confirmed = await showDialog('还有正在进行的任务，确定要结束今天吗？', '结束今天', false);
+      if (!confirmed) return;
+      Store.stopTimer();
+    }
+
+    const todos = Store.getTodos(Store._state.currentDate);
+    if (todos.length === 0) {
+      const confirmed = await showDialog('今天还没有任何学习任务，确定要结束吗？', '结束今天', false);
+      if (!confirmed) return;
+    }
+
+    renderSummary();
+  }
+
+  function handleSaveDay() {
+    const date = Store._state.currentDate;
+    const summary = $('#summary-note').value.trim();
+
+    Store.archiveDay(date, summary);
+
+    // Close summary overlay and refresh
+    $('#page-summary').classList.remove('active');
+    renderToday();
+
+    showToast('今天已保存！🎉');
+  }
+
+  async function handleCancelSave() {
+    const date = Store._state.currentDate;
+    const confirmed = await showDialog('确定要取消保存吗？将恢复到今天的学习状态。', '取消保存', false);
+    if (!confirmed) return;
+
+    if (Store.unarchiveDay(date)) {
+      showToast('已恢复，可以继续编辑今天');
+      renderToday();
+    }
+  }
+
+  function handleExport() {
+    const exportData = {
+      app: '每日学习 PWA',
+      exportedAt: nowISO(),
+      version: Store._state.data.version || 1,
+      data: Store._state.data
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `学习数据_${todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('数据已导出 📤');
+  }
+
+  function handleImport() {
+    const input = $('#import-file-input');
+    input.value = ''; // reset so same file can be re-selected
+    input.click();
+  }
+
+  function processImport(file) {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        // Validate structure
+        if (!imported.data || !imported.data.days) {
+          showToast('文件格式不正确');
+          return;
+        }
+        const dayCount = Object.keys(imported.data.days).length;
+        const confirmed = await showDialog(
+          `即将导入 ${dayCount} 天的学习数据，当前数据将被覆盖。确定继续？`,
+          '导入', false
+        );
+        if (!confirmed) return;
+
+        Store._state.data = imported.data;
+        Store.persist();
+        // Reset timer state
+        Store.clearTimer();
+        showToast(`已导入 ${dayCount} 天数据 📥`);
+        renderArchive();
+      } catch (err) {
+        showToast('文件解析失败，请检查格式');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function handleSummaryBack() {
+    $('#page-summary').classList.remove('active');
+    renderToday();
+  }
+
+  function handleToggleArchiveDetail(date) {
+    const detail = $(`#archive-detail-${date}`);
+    if (detail) {
+      detail.classList.toggle('open');
+    }
+  }
+
+  // ===== Event Delegation =====
+  $('#app-root').addEventListener('click', async (e) => {
+    const actionEl = e.target.closest('[data-action]');
+    const navEl = e.target.closest('[data-nav]');
+    const addDateEl = e.target.closest('[data-add-date]');
+
+    if (actionEl) {
+      const action = actionEl.dataset.action;
+      const todoId = actionEl.dataset.todoId;
+      const date = actionEl.dataset.date;
+
+      switch (action) {
+        case 'start-timer': handleStartTimer(todoId); break;
+        case 'stop-timer': handleStopTimer(); break;
+        case 'toggle-todo': handleToggleTodo(todoId); break;
+        case 'delete-todo': handleDeleteTodo(todoId); break;
+        case 'edit-todo': handleEditTodo(todoId); break;
+        case 'toggle-archive-detail': handleToggleArchiveDetail(date); break;
+      }
+    }
+
+    if (navEl) {
+      navigate(navEl.dataset.nav);
+    }
+
+    if (addDateEl) {
+      if (addDateEl.dataset.addDate === 'custom') {
+        // Don't steal focus - let the date picker open naturally
+        return;
+      }
+      // Toggle add date: today / tomorrow
+      Store._addDate = addDateEl.dataset.addDate;
+      $('#add-todo-date').value = '';
+      $$('.add-todo__date-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.addDate === Store._addDate);
+      });
+    }
+  });
+
+  // Date input change => switch to custom date
+  $('#add-todo-date').addEventListener('change', () => {
+    if ($('#add-todo-date').value) {
+      Store._addDate = 'custom';
+      $$('.add-todo__date-btn').forEach(b => b.classList.remove('active'));
+    }
+  });
+
+  // Add todo button
+  $('#btn-add-todo').addEventListener('click', handleAddTodo);
+  $('#add-todo-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleAddTodo();
+  });
+
+  // End day button
+  $('#btn-end-day').addEventListener('click', handleEndDay);
+
+  // Cancel save button (on ended page)
+  $('#btn-cancel-save').addEventListener('click', handleCancelSave);
+
+  // Export / Import
+  $('#btn-export').addEventListener('click', handleExport);
+  $('#btn-import').addEventListener('click', handleImport);
+  $('#import-file-input').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) {
+      processImport(e.target.files[0]);
+    }
+  });
+
+  // Summary page buttons
+  $('#btn-save-day').addEventListener('click', handleSaveDay);
+  $('#btn-summary-back').addEventListener('click', handleSummaryBack);
+
+  // ===== Keyboard shortcut for dialog =====
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const overlay = $('#dialog-overlay');
+      if (overlay) {
+        $('#dialog-cancel')?.click();
+      }
+    }
+  });
+
+  // ===== Hash-based routing =====
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'summary') return; // summary is managed by overlay
+    if (hash === 'today' || hash === 'archive' || hash === 'ended') {
+      navigate(hash);
+    }
+  });
+
+  // ===== Service Worker Registration =====
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js', { scope: './' })
+        .then(reg => console.log('SW registered:', reg.scope))
+        .catch(err => console.log('SW registration failed:', err));
+    });
+  }
+
+  // ===== PWA Install Prompt =====
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  // ===== Init =====
+  function init() {
+    Store.load();
+
+    // Check if today is ended
+    if (Store.isTodayEnded(todayISO())) {
+      $('#page-today').classList.remove('active');
+      $('#page-ended').classList.add('active');
+    } else {
+      $('#page-today').classList.add('active');
+      $('#page-ended').classList.remove('active');
+    }
+
+    // Always start countdown refresh (was previously only updated when timer ran)
+    Store.startCountdownInterval();
+
+    // Restore timer interval if a timer was active
+    if (Store._state.timerTodoId && Store._state.timerStartMs) {
+      Store.startInterval();
+    }
+
+    renderToday();
+    updateStats();
+  }
+
+  init();
+  </script>
+</body>
+</html>

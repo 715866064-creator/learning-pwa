@@ -1,0 +1,7 @@
+# PowerShell scripts - only needed for local development
+*.ps1
+
+# System files
+Thumbs.db
+Desktop.ini
+.DS_Store
